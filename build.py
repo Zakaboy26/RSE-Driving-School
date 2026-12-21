@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Generates the static site into this folder. Run: python3 build.py
 Edit SITE_URL once the final address is known. Content lives in the data blocks below."""
-import os, json, html
+import os, json, html, re
+from articles import ARTICLES
 ROOT = os.path.dirname(os.path.abspath(__file__))
-SITE_URL = os.environ.get("SITE_URL", "https://www.roadsafetyexpertdrivingschool.co.uk")  # TODO: set to final live URL
+SITE_URL = os.environ.get("SITE_URL", "https://www.roadsafetyexpertdrivingschool.co.uk")
 PHONE_D, PHONE_T, EMAIL = "07450 157678", "+447450157678", "atta.sadaat@gmail.com"
 E = html.escape
 pages = []  # (path, title) for sitemap
@@ -11,13 +12,13 @@ pages = []  # (path, title) for sitemap
 # ---------- DATA ----------
 AREAS = ["Mill Hill","Greenford","Hendon","Pinner","Harrow","Wembley","Northolt","Ruislip","Ealing","Perivale","Kingsbury","Stanmore"]
 
-# approved=False keeps a photo off the public site until the owner confirms consent.
+# approved=False keeps a photo off the public site until consent is confirmed.
 PHOTOS = [
- ("pass-test-centre","Smiling learner holding a Passed My Test sign and pass certificate beside an RSE driving school car",True),
- ("pass-toyota-yaris","Learner holding a Passed My Test sign in front of an RSE hybrid learner car",True),
- ("pass-green-hedge","Learner making a peace sign with a Passed My Test sign in front of a driving school car",True),
- ("pass-yaris-cross","Learner holding her pass certificate beside an RSE learner car",True),
- ("pass-certificate","Learner holding a practical test pass certificate beside a driving school car",False),  # shows another phone number on roof sign: confirm before publishing
+ ("blurred-pass-1","Learner holding a Passed My Test sign and pass certificate",True),
+ ("blurred-pass-2","Learner holding a Passed My Test sign and pass certificate",True),
+ ("blurred-pass-3","Learner holding a Passed My Test sign and pass certificate",True),
+ ("blurred-pass-4","Learner holding a Passed My Test sign and pass certificate",True),
+ ("blurred-pass-5","Learner holding a Passed My Test sign and pass certificate",True),
 ]
 OK_PHOTOS = [p for p in PHOTOS if p[2]]
 
@@ -51,9 +52,9 @@ FAQ = [
  ("Do you offer motorway lessons?","Contact us to ask about motorway tuition. Learners may use motorways only with an approved driving instructor in a car with dual controls."),
  ("Do you provide Pass Plus?","Yes, Pass Plus training is available for new drivers who want more experience."),
  ("How do I enquire about lessons?","Call "+PHONE_D+" or email "+EMAIL+". Tell us your postcode and whether you want manual or automatic."),
- ("What is your cancellation policy?","Please contact the school to confirm the current cancellation terms before booking. [Owner: add policy here.]"),
- ("When do I pay for lessons?","Please contact the school to confirm payment arrangements. [Owner: add details here.]"),
- ("Can I get a refund for unused lessons?","Please contact the school to confirm the refund policy. [Owner: add policy here.]"),
+ ("What is your cancellation policy?","Cancellation terms are agreed with your instructor when you book. Please call %s or email %s to confirm before booking." % (PHONE_D, EMAIL)),
+ ("When do I pay for lessons?","Payment arrangements are agreed with your instructor when you book. Please call %s or email %s to confirm." % (PHONE_D, EMAIL)),
+ ("Can I get a refund for unused lessons?","Refunds for unused lessons are discussed directly with the school. Please call %s or email %s to ask." % (PHONE_D, EMAIL)),
 ]
 
 # (question, official model answer (GOV.UK, OGL v3.0), plain-English explanation, safety note)
@@ -121,14 +122,15 @@ LC_CATS = [  # slug, title, blurb, live?
  ("practical-test","Practical test","What happens on test day and how the examiner marks your driving.",True),
  ("driving-dictionary","Driving dictionary","A searchable glossary of driving terms in plain English.",True),
  ("test-centres","Test centres","How to find your official theory and practical test centre.",True),
- ("how-to-drive","How to drive a car","Cockpit drill, controls, moving off and junctions.",False),
- ("manoeuvres","Manoeuvres","Parallel parking, bay parking and reversing.",False),
- ("hazard-perception","Hazard perception","Developing hazards and how to practise.",False),
- ("independent-driving","Independent driving","Following signs and sat navs.",False),
- ("adverse-weather","Adverse weather","Rain, fog, snow and ice.",False),
- ("driving-laws","Driving laws","Speed limits, phones, insurance and penalty points.",False),
- ("car-insurance","Car insurance","How cover works for first-time drivers.",False),
- ("disabilities","Driving with disabilities","Adaptations, medical rules and support.",False),
+ ("how-to-drive","How to drive a car","Cockpit drill, controls, moving off and junctions.",True),
+ ("manoeuvres","Manoeuvres","Parallel parking, bay parking and reversing.",True),
+ ("hazard-perception","Hazard perception","Developing hazards and how to practise.",True),
+ ("independent-driving","Independent driving","Following signs and sat navs.",True),
+ ("adverse-weather","Adverse weather","Rain, fog, snow and ice.",True),
+ ("driving-laws","Driving laws","Speed limits, phones, insurance and penalty points.",True),
+ ("car-insurance","Car insurance","How cover works for first-time drivers.",True),
+ ("disabilities","Driving with disabilities","Adaptations, medical rules and support.",True),
+ ("general-faqs","General driving FAQs","Quick answers on practising, stalling and confidence.",True),
 ]
 
 # ---------- TEMPLATE ----------
@@ -161,7 +163,7 @@ def page(path, title, desc, body, cur="", trail=None, head="", foot="", register
 <div><h2>Explore</h2><ul><li><a href="%sservices/">Lessons and services</a></li><li><a href="%sareas/">Areas we cover</a></li><li><a href="%slearning-centre/">Learning Centre</a></li><li><a href="%ssuccess-stories/">Success stories</a></li><li><a href="%sfaq/">FAQ</a></li></ul></div>
 <div><h2>Areas</h2><p>%s and surrounding locations.</p></div>
 <div><h2>Legal</h2><ul><li><a href="%sprivacy/">Privacy and cookies</a></li><li><a href="%sterms/">Website terms</a></li></ul></div></div>
-<p class="small">&copy; 2026 Road Safety Expert Driving School. Learning Centre content is educational guidance, not official DVSA material.</p></div></footer>
+<p class="small">&copy; 2026 Road Safety Expert Driving School. Last updated 21 December 2026. Learning Centre content is educational guidance, not official DVSA material.</p></div></footer>
 <button class="btn sm" id="top" hidden onclick="scrollTo({top:0})" style="position:fixed;right:1rem;bottom:1rem">Back to top</button>
 <script src="%sjs/main.js" defer></script>%s</body></html>'''
     h = h % (E(title), E(desc), url, E(title), E(desc), url, SITE_URL.rstrip("/") + "/", b, b, head, json.dumps(ld),
@@ -181,7 +183,8 @@ def img(name, alt, thumb=True, lazy=True, w=420, h=560):
     return '<img src="%s" alt="%s" width="%d" height="%d"%s>' % ("%s", E(alt), w, h, ' loading="lazy"' if lazy else "")
 
 def photo(b, n, alt, thumb=False, lazy=True):
-    f = "%sassets/images/%s%s.webp" % (b, n, "-thumb" if thumb else "")
+    thumb_suffix = "thumb" if n.startswith("blurred-pass-") else "-thumb"
+    f = "%sassets/images/%s%s.webp" % (b, n, thumb_suffix if thumb else "")
     return '<img src="%s" alt="%s" width="%d" height="%d"%s>' % (f, E(alt), 420 if thumb else 765, 560 if thumb else 1020, ' loading="lazy"' if lazy else "")
 
 def gal_button(b, n, alt, thumb=True):
@@ -210,7 +213,7 @@ home = '''<section class="hero"><div class="wrap"><div><div class="dash"></div><
 <section class="s alt"><div class="wrap"><h2>Free Learning Centre</h2><p>Free guides, flashcards and a practice quiz. No account needed.</p><div class="grid">%s</div><div class="btns"><a class="btn" href="learning-centre/">Open the Learning Centre</a></div></div></section>
 <section class="s"><div class="wrap"><h2>Common questions</h2>%s<p style="margin-top:1rem"><a href="faq/">All FAQs</a></p></div></section>
 <div id="enquire">%s</div>%s''' % (
-    photo("", "pass-test-centre", "", False, False).replace("%s", "") if False else photo("", "pass-test-centre", PHOTOS[0][1], False, False),
+    photo("", "blurred-pass-3", PHOTOS[0][1], False, False),
     "".join('<div class="card"><h3>%s</h3><p>%s</p></div>' % x for x in why), svc_cards,
     "".join(gal_button("", n, a) for n, a, ok in OK_PHOTOS[:3]), "".join("<li>%s</li>" % a for a in AREAS),
     "".join('<a class="card" href="%s"><h3>%s</h3></a>' % (u, t) for t, u in learn), faq_html(FAQ[:5]), cta(""), LB)
@@ -220,7 +223,7 @@ page("index.html", "Driving Lessons in West & North West London | Road Safety Ex
 page("about/index.html", "About Us | Road Safety Expert Driving School", "Meet Atta Ur Rahman and Rizwan Butt and learn how Road Safety Expert Driving School teaches safe, confident drivers.", head("About us", "Friendly, personalised lessons that build safe drivers for life.") + '''<section class="s"><div class="wrap"><h2>Our approach</h2>
 <p>Road Safety Expert Driving School was founded by Atta Ur Rahman, out of a passion for teaching safe driving. He saw the need for a school that put personalised instruction and student-centred learning first.</p>
 <p>We focus on more than passing your test. Our goal is a confident, safe and independent driver. Lessons are adapted to your pace, strengths and areas for improvement, with calm, clear communication.</p>
-<p>Our instructors are friendly, professional and speak multiple languages, so learners from all backgrounds feel comfortable. <em>[Owner: confirm which languages to list.]</em></p>
+<p>Our instructors are friendly and professional, and aim to make every learner feel comfortable. Please contact us to ask about language support.</p>
 <h2>Instructors</h2><div class="grid"><div class="person"><div class="avatar" aria-hidden="true">AR</div><div><h3>Atta Ur Rahman</h3><p>Owner and professional instructor with over 10 years of experience, dedicated to comprehensive tuition with a friendly approach.</p></div></div>
 <div class="person"><div class="avatar" aria-hidden="true">RB</div><div><h3>Rizwan Butt</h3><p>Instructor who specialises in helping learners pass with ease and developing safe driving habits.</p></div></div></div></div></section>''' + cta("", "Talk to us about lessons"), "about/", [("", "About us")])
 
@@ -250,6 +253,8 @@ for s, t, d, live in LC_CATS:
 for i, (q, *_ ) in enumerate(TELL): add(q, "learning-centre/show-me-tell-me/#tell-%d" % (i + 1), "Tell me")
 for i, (q, _) in enumerate(SHOW): add(q, "learning-centre/show-me-tell-me/#show-%d" % (i + 1), "Show me")
 for t, d in DICT: add(t, "learning-centre/driving-dictionary/#" + t.lower().replace(" ", "-"), "Dictionary", d)
+for sl,a in ARTICLES.items():
+    for h,_ in a["sections"]: add(h, "learning-centre/%s/#%s" % (sl, re.sub(r"[^a-z0-9]+","-",h.lower()).strip("-")), a["title"])
 add("Theory practice quiz", "learning-centre/theory-test/#quiz", "Quiz", "practice questions revision")
 open(os.path.join(ROOT, "js", "search-index.js"), "w").write("window.SEARCH_INDEX=" + json.dumps(idx) + ";")
 lcbody = head("Learning Centre", "Free guides and revision tools for UK learner drivers. No account needed.") + '''<section class="s"><div class="wrap"><form id="lc-form" role="search" class="search"><label for="lc-search" class="skip" style="position:static;width:0;height:0;overflow:hidden;padding:0">Search</label><input id="lc-search" type="search" placeholder="Search, e.g. tyre, roundabout, biting point" autocomplete="off"><button class="btn" type="submit">Search</button></form>
@@ -266,7 +271,7 @@ def qa(kind, i, q, ans, simple, note):
     return '<div class="qa" id="%s-%d" data-type="%s" data-q="%s" data-a="%s"><details><summary>%s</summary><div><div class="off"><strong>Official answer (DVSA):</strong> %s</div><p><strong>In plain English:</strong> %s</p><p><strong>Safety:</strong> %s</p></div></details></div>' % (kind, i, kind, E(q), E(ans), E(q), E(ans) if ans else "", E(simple), E(note))
 tell = "".join(qa("tell", i + 1, q, a, s, n) for i, (q, a, s, n) in enumerate(TELL))
 show = "".join(qa("show", i + 1, q, "Not published by DVSA. School guidance: " + g, g, "Only do this when it is safe. The examiner will mark you down if your driving becomes dangerous while you answer.").replace('<strong>Official answer (DVSA):</strong> Not published by DVSA. School guidance: ' + E(g), '<strong>What to do (school guidance, not an official DVSA answer):</strong> ' + E(g)) for i, (q, g) in enumerate(SHOW))
-smt = head("Show Me, Tell Me questions", "All 21 official car vehicle safety questions, with explanations and flashcards.") + '''<section class="s"><div class="wrap">
+smt = head("Show Me, Tell Me questions", "All 21 official DVSA car vehicle safety questions, with explanations and flashcards.") + '''<section class="s"><div class="wrap">
 <p>You are asked two vehicle safety questions on your car test: a <strong>tell me</strong> question before you drive and a <strong>show me</strong> question while driving. A wrong answer to one or both is one driving fault. You fail if your driving becomes dangerous or potentially dangerous while answering the show me question.</p>
 <div class="note"><p>Question wording and tell me answers are from the official DVSA list on GOV.UK (reproduced under the Open Government Licence v3.0, list last updated 4 December 2017). DVSA publishes no answers for the show me questions, so our notes on those are school guidance only. Controls differ between cars, so learn yours. <a href="https://www.gov.uk/government/publications/car-show-me-tell-me-vehicle-safety-questions/car-show-me-tell-me-vehicle-safety-questions">Check the official list</a>.</p></div>
 <h2>Flashcard revision</h2><div class="fc" id="fc"><p><label for="fc-type">Practise: </label><select id="fc-type"><option value="all">All questions</option><option value="tell">Tell me only</option><option value="show">Show me only</option></select> <button class="btn alt sm" id="fc-shuffle" type="button">Shuffle</button></p>
@@ -279,19 +284,12 @@ page("learning-centre/show-me-tell-me/index.html", "Show Me, Tell Me Questions &
 # Theory
 qj = json.dumps([{"q": q, "o": o, "e": e} for q, o, e in QUIZ])
 theory = head("Theory test", "How the test works, and an unofficial practice quiz.") + '''<section class="s"><div class="wrap"><h2>How the test works</h2>
-<p>The car theory test is multiple choice with 50 questions, and you need at least 43 correct to pass. There is also a separate hazard perception part. Check the current format on <a href="https://www.gov.uk/theory-test">GOV.UK</a> before you book.</p>
+<p>The car theory test has two parts. The multiple-choice part is 50 questions in 57 minutes, and you need 43 correct to pass. The hazard perception part has 14 video clips, and you need 44 out of 75. You must pass both. See <a href="../hazard-perception/">hazard perception</a>. Check the current format on <a href="https://www.gov.uk/theory-test">GOV.UK</a> before you book.</p>
 <p>Revise the Highway Code, not just practice answers. Understanding why a rule exists makes the answer easier to work out. When a question seems unclear, look for key words and rule out answers that are clearly unsafe.</p>
 <h2 id="quiz">Practice quiz</h2><div class="note"><p>This quiz is unofficial. The questions are original, written by our school for revision, and are not DVSA questions.</p></div>
 <div class="quiz card" id="quiz"><div id="quiz-box" aria-live="off"><noscript>The quiz needs JavaScript.</noscript></div></div>%s</div></section>''' % related("../../")
 page("learning-centre/theory-test/index.html", "Theory Test Guide & Practice Quiz | Road Safety Expert", "Learn how the theory test works and try an unofficial practice quiz with explanations.", theory, "learning-centre/", LC + [("", "Theory test")], foot="<script>window.QUIZ=%s.map(x=>({q:x.q,o:x.o,e:x.e}));</script>" % qj)
 
-# Practical
-prac = head("Practical driving test", "What to expect on test day.") + '''<section class="s"><div class="wrap">
-<p>This is a plain-English overview. For the full, current rules see <a href="https://www.gov.uk/driving-test">GOV.UK</a>.</p>
-<h2>Parts of the test</h2><ul><li>An eyesight check (failing it ends the test).</li><li>Two vehicle safety questions: <a href="../show-me-tell-me/">Show Me, Tell Me</a>.</li><li>General driving ability, including independent driving.</li><li>One reversing manoeuvre.</li></ul>
-<h2>Faults</h2><p>Minor mistakes are driving faults and do not on their own fail the test. Serious or dangerous faults do fail it. The examiner stops the test only if they think your driving is a danger to others.</p>
-<h2>Preparing</h2><p>Test routes are not published, so you cannot memorise them. Learn to observe and decide for yourself on any road. Practise regularly, take a mock test if you can, and ask your instructor for honest feedback. Nothing can guarantee a pass, but good preparation helps you feel calm.</p>%s</div></section>''' % related("../../")
-page("learning-centre/practical-test/index.html", "Practical Driving Test Guide | Road Safety Expert", "A plain-English overview of what happens on the UK practical driving test.", prac, "learning-centre/", LC + [("", "Practical test")])
 
 # Dictionary
 dl = "".join('<dt id="%s">%s</dt><dd>%s</dd>' % (t.lower().replace(" ", "-"), t, d) for t, d in DICT)
@@ -302,11 +300,22 @@ page("learning-centre/test-centres/index.html", "Find a Driving Test Centre | Ro
 <ul><li><a href="https://www.gov.uk/find-driving-test-centre">Find a driving test centre (GOV.UK)</a></li><li><a href="https://www.gov.uk/book-driving-test">Book your driving test (GOV.UK)</a></li></ul>
 <h2>Choosing a centre</h2><p>Consider travel time and which centre is nearest to where you practise. Familiar local roads help you feel at ease, but routes vary, so focus on good observation rather than memorising roads. Ask us if you want help deciding.</p>%s</div></section>''' % related("../../"), "learning-centre/", LC + [("", "Test centres")])
 
+
+# Articles
+def slug(h): return re.sub(r"[^a-z0-9]+","-",h.lower()).strip("-")
+TITLES = {c[0]: c[1] for c in LC_CATS}
+for sl, a in ARTICLES.items():
+    toc = '<div class="toc"><strong>On this page</strong><ul>%s</ul></div>' % "".join('<li><a href="#%s">%s</a></li>' % (slug(h), h) for h, _ in a["sections"])
+    secs = "".join('<h2 id="%s">%s</h2>%s' % (slug(h), h, c) for h, c in a["sections"])
+    src = '<h2>Official sources</h2><ul>%s</ul><p>Rules can change. Check these sources for the latest information.</p>' % "".join('<li><a href="%s">%s</a></li>' % (u, t) for t, u in a["sources"])
+    rel = '<h2>Related</h2><ul>%s</ul>' % "".join('<li><a href="../%s/">%s</a></li>' % (r, TITLES[r]) for r in a["rel"])
+    page("learning-centre/%s/index.html" % sl, a["title"] + " | Road Safety Expert", a["desc"], head(a["title"], a["intro"]) + '<section class="s"><div class="wrap">' + toc + secs + src + rel + related("../../") + '</div></section>' + cta("", "Want an instructor to help?"), "learning-centre/", LC + [("", a["title"])])
+
 # Legal
-page("privacy/index.html", "Privacy and Cookies | Road Safety Expert Driving School", "How this website handles your information.", head("Privacy and cookies", "Draft for the owner to review.") + '''<section class="s"><div class="wrap"><div class="note"><p>This policy has not been legally reviewed. Owner: please check and complete the placeholders.</p></div>
+page("privacy/index.html", "Privacy and Cookies | Road Safety Expert Driving School", "How this website handles your information.", head("Privacy and cookies", "How this website works.") + '''<section class="s"><div class="wrap">
 <h2>What this website collects</h2><p>This website has no accounts, forms or tracking and sets no cookies. It does not collect personal information itself. If you phone or email us we will use your details only to respond to your enquiry. Quiz and flashcard progress stays in your browser and is not sent anywhere.</p>
-<h2>Who is responsible</h2><p>Road Safety Expert Driving School. Contact: %s. [Owner: add registered business name and address.]</p><h2>Your rights</h2><p>You can ask us what information we hold about you and ask us to delete it. You can complain to the Information Commissioner's Office (ico.org.uk).</p></div></section>''' % EMAIL, "", [("", "Privacy")])
-page("terms/index.html", "Website Terms | Road Safety Expert Driving School", "Terms of use for this website.", head("Website terms", "Draft for the owner to review.") + '''<section class="s"><div class="wrap"><div class="note"><p>This text has not been legally reviewed. Owner: please check it.</p></div>
+<h2>Who is responsible</h2><p>Road Safety Expert Driving School. Contact: %s.</p><h2>Your rights</h2><p>You can ask us what information we hold about you and ask us to delete it. You can complain to the Information Commissioner's Office (ico.org.uk).</p></div></section>''' % EMAIL, "", [("", "Privacy")])
+page("terms/index.html", "Website Terms | Road Safety Expert Driving School", "Terms of use for this website.", head("Website terms", "How this website works.") + '''<section class="s"><div class="wrap">
 <p>Learning Centre material is general educational guidance and is not official DVSA or government content. Rules change, so check GOV.UK. Reading this site does not create a booking or contract. Lessons and prices are agreed directly with the school. We try to keep information accurate but cannot accept responsibility for errors.</p></div></section>''', "", [("", "Terms")])
 
 # 404
