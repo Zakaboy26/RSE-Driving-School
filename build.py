@@ -32,6 +32,8 @@ SERVICES = [
  ("Pass Plus","Extra training for new drivers who want more experience in different conditions. Some insurers may offer a discount, but this is not guaranteed.","Drivers who have recently passed.","Contact us to confirm what the course covers and how it is arranged."),
  ("Theory test support","Guidance on how to revise for the theory test, with short theory chats linked to real situations during lessons.","Anyone preparing for the theory test.","Revision advice, multiple-choice technique and links to our free Learning Centre."),
  ("Nervous learner support","Lessons with a patient, calm approach and clear communication.","Anyone anxious about driving.","You set the pace. We talk through each step before you do it."),
+ ("ADI training support","Professional development support for approved driving instructors and trainee instructors, with guidance tailored to real-world teaching and business needs.","Approved driving instructors, trainee instructors and instructors seeking further development.","Contact us to discuss current availability, the type of support offered, location, dates and fees."),
+ ("Franchise opportunities","Information for driving instructors interested in operating under the Road Safety Expert brand and joining the school's network.","Qualified driving instructors and approved professionals interested in a potential franchise arrangement.","Contact us to discuss availability, requirements, territory, commercial terms and the application process."),
 ]
 
 FAQ = [
@@ -51,6 +53,8 @@ FAQ = [
  ("Do you offer intensive courses?","Contact us to ask about availability and what we can arrange."),
  ("Do you offer motorway lessons?","Contact us to ask about motorway tuition. Learners may use motorways only with an approved driving instructor in a car with dual controls."),
  ("Do you provide Pass Plus?","Yes, Pass Plus training is available for new drivers who want more experience."),
+ ("Do you provide ADI training support?","We offer professional development support for approved and trainee driving instructors. Contact us to confirm current availability, fees and what support is provided."),
+ ("Do you offer franchise opportunities?","We welcome enquiries from qualified and approved instructors interested in joining or operating under the Road Safety Expert brand. Contact us to discuss current availability and requirements."),
  ("How do I enquire about lessons?","Call "+PHONE_D+" or email "+EMAIL+". Tell us your postcode and whether you want manual or automatic."),
  ("What is your cancellation policy?","Cancellation terms are agreed with your instructor when you book. Please call %s or email %s to confirm before booking." % (PHONE_D, EMAIL)),
  ("When do I pay for lessons?","Payment arrangements are agreed with your instructor when you book. Please call %s or email %s to confirm." % (PHONE_D, EMAIL)),
@@ -229,7 +233,7 @@ page("about/index.html", "About Us | Road Safety Expert Driving School", "Meet A
 
 # Services
 sv = "".join('<section class="s%s" id="%s"><div class="wrap"><h2>%s</h2><p>%s</p><p><strong>Suitable for:</strong> %s</p><p><strong>What to expect:</strong> %s</p><a class="btn sm" href="mailto:%s?subject=%s%%20enquiry">Enquire about this</a></div></section>' % (" alt" if i % 2 else "", t.lower().replace(" ", "-"), t, d, s, w, EMAIL, t.replace(" ", "%20")) for i, (t, d, s, w) in enumerate(SERVICES))
-page("services/index.html", "Driving Lessons & Services | Road Safety Expert Driving School", "Manual and automatic lessons, refresher lessons, mock tests, test day car hire, Pass Plus and theory support.", head("Lessons and services", "Prices are available on request. Please call or email.") + sv + cta("", "Ask about availability"), "services/", [("", "Services")])
+page("services/index.html", "Driving Lessons & Professional Services | RSE Driving School", "Manual and automatic lessons, refresher training, mock tests, theory support, ADI training support and franchise enquiries.", head("Lessons and professional services", "Prices and professional programme terms are available on request. Please call or email.") + sv + cta("", "Ask about availability"), "services/", [("", "Services")])
 
 # Areas
 page("areas/index.html", "Driving Lessons in Ealing, Harrow, Wembley & More | Areas We Cover", "Driving lessons across West and North West London including Mill Hill, Greenford, Hendon, Pinner, Harrow, Wembley, Northolt, Ruislip, Ealing, Perivale, Kingsbury and Stanmore.", head("Areas we cover", "Automatic and manual lessons across West and North West London.") + '<section class="s"><div class="wrap"><p>We currently teach in the areas below, with more being added. Our instructors know the local roads, busy junctions and quiet residential practice areas.</p><ul class="areas">' + "".join("<li>%s</li>" % a for a in AREAS) + '</ul><h2>Not sure if you are covered?</h2><p>We also teach in surrounding locations. Send us your postcode and we will tell you if we can help, including pick-up options.</p><div class="btns"><a class="btn" href="tel:%s">Call %s</a><a class="btn alt" href="mailto:%s?subject=Postcode%%20check">Email your postcode</a></div></div></section>' % (PHONE_T, PHONE_D, EMAIL), "areas/", [("", "Areas")])
@@ -296,7 +300,7 @@ dl = "".join('<dt id="%s">%s</dt><dd>%s</dd>' % (t.lower().replace(" ", "-"), t,
 page("learning-centre/driving-dictionary/index.html", "Driving Dictionary | Road Safety Expert", "Plain-English definitions of common driving terms.", head("Driving dictionary", "Plain-English definitions of driving terms.") + '<section class="s"><div class="wrap"><p class="filter"><label for="dict-filter">Filter terms</label><br><input id="dict-filter" type="search" placeholder="Type a word"></p><p id="dict-count" aria-live="polite">%d terms shown</p><dl id="dict">%s</dl>%s</div></section>' % (len(DICT), dl, related("../../")), "learning-centre/", LC + [("", "Driving dictionary")])
 
 # Test centres
-page("learning-centre/test-centres/index.html", "Find a Driving Test Centre | Road Safety Expert", "How to find your official theory or practical driving test centre.", head("Test centres", "Find your official centre.") + '''<section class="s"><div class="wrap"><p>Centres change, so we link to the official service instead of listing addresses here.</p>
+page("learning-centre/test-centres/index.html", "Find a Driving Test Centre | Road Safety Expert", "How to find your official theory and practical driving test centre.", head("Test centres", "Find your official centre.") + '''<section class="s"><div class="wrap"><p>Centres change, so we link to the official service instead of listing addresses here.</p>
 <ul><li><a href="https://www.gov.uk/find-driving-test-centre">Find a driving test centre (GOV.UK)</a></li><li><a href="https://www.gov.uk/book-driving-test">Book your driving test (GOV.UK)</a></li></ul>
 <h2>Choosing a centre</h2><p>Consider travel time and which centre is nearest to where you practise. Familiar local roads help you feel at ease, but routes vary, so focus on good observation rather than memorising roads. Ask us if you want help deciding.</p>%s</div></section>''' % related("../../"), "learning-centre/", LC + [("", "Test centres")])
 
@@ -313,10 +317,19 @@ for sl, a in ARTICLES.items():
 
 # Legal
 page("privacy/index.html", "Privacy and Cookies | Road Safety Expert Driving School", "How this website handles your information.", head("Privacy and cookies", "How this website works.") + '''<section class="s"><div class="wrap">
-<h2>What this website collects</h2><p>This website has no accounts, forms or tracking and sets no cookies. It does not collect personal information itself. If you phone or email us we will use your details only to respond to your enquiry. Quiz and flashcard progress stays in your browser and is not sent anywhere.</p>
-<h2>Who is responsible</h2><p>Road Safety Expert Driving School. Contact: %s.</p><h2>Your rights</h2><p>You can ask us what information we hold about you and ask us to delete it. You can complain to the Information Commissioner's Office (ico.org.uk).</p></div></section>''' % EMAIL, "", [("", "Privacy")])
+<h2>What this website collects</h2><p>This website itself has no accounts, enquiry forms or advertising or analytics tracking, and sets no advertising or analytics cookies. Quiz and flashcard preferences may be stored in your browser and are not sent to us.</p>
+<h2>Information you provide</h2><p>If you contact us by telephone or email, we use the information you provide to answer your enquiry and arrange any requested lessons or services. Please do not send payment details or sensitive personal information by email.</p>
+<h2>Website hosting</h2><p>The website is hosted by GitHub Pages. The hosting provider may process technical information such as IP addresses and request logs for security and service operation. GitHub's own privacy terms apply to hosting.</p>
+<h2>Data retention and your rights</h2><p>We keep enquiry information only for as long as reasonably necessary for responding, record keeping and legal obligations. You may ask to access, correct or delete personal information we hold, where applicable. You may also complain to the Information Commissioner's Office at ico.org.uk.</p>
+<h2>Contact</h2><p>Road Safety Expert Driving School. Contact: %s.</p>
+<h2>Last updated</h2><p>21 December 2026.</p></div></section>''' % EMAIL, "", [("", "Privacy")])
 page("terms/index.html", "Website Terms | Road Safety Expert Driving School", "Terms of use for this website.", head("Website terms", "How this website works.") + '''<section class="s"><div class="wrap">
-<p>Learning Centre material is general educational guidance and is not official DVSA or government content. Rules change, so check GOV.UK. Reading this site does not create a booking or contract. Lessons and prices are agreed directly with the school. We try to keep information accurate but cannot accept responsibility for errors.</p></div></section>''', "", [("", "Terms")])
+<p>Learning Centre material is general educational guidance and is not official DVSA or government content. Rules change, so check GOV.UK before relying on the latest requirements.</p>
+<h2>Enquiries and bookings</h2><p>Using this website or sending an enquiry does not create a lesson booking or contract. Availability, prices, lesson terms, cancellation arrangements and payment arrangements are agreed directly with the school before a booking is confirmed.</p>
+<h2>ADI and franchise enquiries</h2><p>Information about ADI training support and franchise opportunities is for general enquiry purposes. It does not guarantee availability, qualification, approval or a commercial agreement. Any programme or arrangement must be confirmed separately in writing.</p>
+<h2>Accuracy and external links</h2><p>We aim to keep information accurate, but we cannot guarantee that every detail remains complete or current. External websites are governed by their own terms and policies.</p>
+<h2>Liability</h2><p>To the extent permitted by law, we do not accept liability for loss arising from reliance on general website content. This does not exclude any rights or duties that cannot legally be excluded.</p>
+<h2>Changes</h2><p>These terms may be updated. The date of the latest version is shown on the Privacy and Cookies page.</p></div></section>''', "", [("", "Terms")])
 
 # 404
 page("404.html", "Page not found | Road Safety Expert Driving School", "Page not found.", '<section class="s"><div class="wrap"><h1>Page not found</h1><p>That page does not exist. Try the <a href="./">homepage</a>. If you are on a GitHub project site, use the menu above..</p></div></section>', register=False)
